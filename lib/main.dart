@@ -1,28 +1,47 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import 'services/audio_controller.dart';
+import 'services/library_service.dart';
+import 'services/lyrics_service.dart';
 import 'screens/splash_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ComunidadMovilApp());
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    systemNavigationBarColor: AppColors.bgBottom,
+    systemNavigationBarIconBrightness: Brightness.light,
+  ));
+  runApp(const ValentineApp());
 }
 
-class ComunidadMovilApp extends StatelessWidget {
-  const ComunidadMovilApp({super.key});
+class ValentineApp extends StatelessWidget {
+  const ValentineApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Comunidad Móvil',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1A3A5C),
-          brightness: Brightness.light,
+    final library = LibraryService();
+    return MultiProvider(
+      providers: [
+        Provider<LibraryService>.value(value: library),
+        Provider<LyricsService>(
+          create: (_) => LyricsService(),
+          dispose: (_, s) => s.dispose(),
         ),
-        useMaterial3: true,
-        fontFamily: 'Roboto',
+        ChangeNotifierProvider<AudioController>(
+          create: (_) => AudioController(library),
+        ),
+      ],
+      child: MaterialApp(
+        title: 'Valentine',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.dark,
+        home: const SplashScreen(),
       ),
-      home: const SplashScreen(),
     );
   }
 }

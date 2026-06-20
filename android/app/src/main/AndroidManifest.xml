@@ -1,6 +1,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Letras sincronizadas (LRCLib) -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Acceso a la biblioteca de audio del dispositivo -->
+    <!-- Android 13+ (API 33) -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+    <!-- Android 12 e inferior -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32"/>
+
     <application
-        android:label="comunidad_movil"
+        android:label="Valentine"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

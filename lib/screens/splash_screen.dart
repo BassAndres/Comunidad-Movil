@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import '../utils/app_colors.dart';
-import 'home_screen.dart';
 
+import '../theme/app_theme.dart';
+import 'library_screen.dart';
+
+/// Pantalla de bienvenida con el logotipo neón de Valentine.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -11,45 +13,30 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-  late Animation<double> _slideAnimation;
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  )..repeat(reverse: true);
+
+  late final Animation<double> _pulse =
+      Tween<double>(begin: 0.85, end: 1.08).animate(
+    CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+  );
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    );
-
-    _fadeAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.0, 0.65, curve: Curves.easeIn),
-    );
-
-    _slideAnimation = Tween<double>(begin: 24, end: 0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.65, curve: Curves.easeOut),
-      ),
-    );
-
-    _controller.forward();
-
-    Future.delayed(const Duration(seconds: 3), _navigateToHome);
-  }
-
-  void _navigateToHome() {
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const HomeScreen(),
-        transitionsBuilder: (_, animation, __, child) =>
-            FadeTransition(opacity: animation, child: child),
-        transitionDuration: const Duration(milliseconds: 500),
-      ),
-    );
+    Future.delayed(const Duration(milliseconds: 2400), () {
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
+          pageBuilder: (_, __, ___) => const LibraryScreen(),
+          transitionsBuilder: (_, anim, __, child) =>
+              FadeTransition(opacity: anim, child: child),
+          transitionDuration: const Duration(milliseconds: 600),
+        ),
+      );
+    });
   }
 
   @override
@@ -61,116 +48,62 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            // Franja superior decorativa
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                height: 6,
-                color: AppColors.darkNavy,
-              ),
-            ),
-
-            // Contenido centrado
-            Center(
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) {
-                  return Opacity(
-                    opacity: _fadeAnimation.value,
-                    child: Transform.translate(
-                      offset: Offset(0, _slideAnimation.value),
-                      child: child,
+      body: Container(
+        decoration: const BoxDecoration(gradient: AppTheme.backgroundGradient),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ScaleTransition(
+                scale: _pulse,
+                child: Container(
+                  width: 116,
+                  height: 116,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.neon, AppColors.neonAlt],
                     ),
-                  );
-                },
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Ícono / Logo placeholder
-                    Container(
-                      width: 96,
-                      height: 96,
-                      decoration: BoxDecoration(
-                        color: AppColors.darkNavy,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.darkNavy.withOpacity(0.25),
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.neon.withOpacity(0.6),
+                        blurRadius: 50,
+                        spreadRadius: 6,
                       ),
-                      child: const Icon(
-                        Icons.directions_bus_rounded,
-                        size: 52,
-                        color: AppColors.white,
-                      ),
-                    ),
-
-                    const SizedBox(height: 32),
-
-                    // Nombre de la app
-                    Text(
-                      'Comunidad Móvil',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineMedium
-                          ?.copyWith(
-                            color: AppColors.darkNavy,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.5,
-                          ),
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    // Eslogan
-                    Text(
-                      'Inteligencia en Movimiento',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: AppColors.slateGray,
-                            letterSpacing: 0.8,
-                          ),
-                    ),
-
-                    const SizedBox(height: 56),
-
-                    // Indicador de carga
-                    SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: AppColors.darkNavy.withOpacity(0.4),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
+                  child: const Icon(Icons.favorite_rounded,
+                      size: 60, color: Colors.white),
                 ),
               ),
-            ),
-
-            // Versión en footer
-            Positioned(
-              bottom: 24,
-              left: 0,
-              right: 0,
-              child: Text(
-                'Beta v1.0.0',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
-                      letterSpacing: 0.5,
-                    ),
+              const SizedBox(height: 36),
+              ShaderMask(
+                shaderCallback: (rect) => const LinearGradient(
+                  colors: [AppColors.neon, AppColors.neonAlt],
+                ).createShader(rect),
+                child: const Text(
+                  'Valentine',
+                  style: TextStyle(
+                    fontSize: 38,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                    color: Colors.white,
+                  ),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 10),
+              const Text(
+                'Tu música, con estilo',
+                style: TextStyle(
+                  fontSize: 14,
+                  letterSpacing: 1.2,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

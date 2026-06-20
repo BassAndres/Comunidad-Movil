@@ -1,7 +1,7 @@
-name: comunidad_movil
-description: App de crowdsourcing para rastrear el transporte universitario.
+name: valentine
+description: Valentine — un reproductor de música elegante para Android, con glassmorphism, brillos neón y letras sincronizadas.
 publish_to: 'none'
-version: 1.0.0-beta.1+1
+version: 1.0.0+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -10,15 +10,21 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # Firebase
-  firebase_core: ^2.27.0
-  cloud_firestore: ^4.15.0
+  # Reproducción de audio
+  just_audio: ^0.9.40
 
-  # Maps (OpenStreetMap — sin costo, sin API key)
-  flutter_map: ^6.1.0
-  latlong2: ^0.9.0
+  # Biblioteca de música del dispositivo (canciones + carátulas + permisos)
+  on_audio_query: ^2.9.0
 
-  # Utilidades
+  # Estado
+  provider: ^6.1.2
+
+  # Color dinámico (neón) a partir de la carátula
+  palette_generator: ^0.3.3+3
+
+  # Letras sincronizadas (LRCLib)
+  http: ^1.2.2
+
   cupertino_icons: ^1.0.6
 
 dev_dependencies:
@@ -28,5 +34,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/images/
